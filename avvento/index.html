@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario dell'avvento Morgainz</title>
+<meta name="description" content="Il calendario dell'avvento fitness di Morgana: ogni giorno dal 1 al 24 dicembre un regalo nuovo.">
+<meta name="robots" content="noindex">
+<style>
+/* Palette: crema, rosso armadietto, burro, azzurro del logo. Layout: griglia di armadietti, si apre solo quello di oggi. */
+:root{
+  --cream:#f6ecd8; --paper:#faeed6; --ink:#3a0b0e;
+  --red:#9a1b22; --red-d:#6e1117; --red-l:#c4343b;
+  --butter:#f4e08a; --sky:#7fb4ea; --steel:#aeb1b8;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Figtree","Helvetica Neue",Arial,sans-serif;
+  --script:"Mrs Saint Delafield","Brush Script MT",cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{min-height:100%;padding:0 0 64px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+/* intestazione */
+header{padding:34px 0 8px;text-align:center}
+.logo{display:block;margin:0 auto;width:min(76vw,380px);height:auto}
+.kicker{font-family:var(--script);font-size:clamp(34px,8vw,48px);color:var(--red);margin:14px 0 0;line-height:1}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,8vw,54px);line-height:1;margin:6px 0 10px;color:var(--red-d);text-wrap:balance;letter-spacing:-.02em}
+.sub{max-width:520px;margin:0 auto;font-size:17px;line-height:1.45;color:#5b2a2d}
+
+.status{display:flex;justify-content:center;margin:22px 0 6px}
+.status p{margin:0;background:var(--red-d);color:var(--paper);font-weight:600;font-size:16px;padding:11px 20px;border-radius:999px}
+.status b{color:var(--butter);font-weight:800}
+
+/* griglia */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 16px;margin:34px 0 0;padding:0;list-style:none}
+@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr);gap:34px 22px}}
+@media (min-width:820px){.grid{grid-template-columns:repeat(6,1fr)}}
+
+.locker{all:unset;box-sizing:border-box;display:block;cursor:pointer;position:relative;width:100%;text-align:center;-webkit-tap-highlight-color:transparent}
+.locker:focus-visible .body{outline:4px solid var(--butter);outline-offset:4px}
+.body{display:block;position:relative;aspect-ratio:1/2.05;border-radius:6px 6px 2px 2px;
+  background:linear-gradient(#1e0507,#340b0e);box-shadow:0 14px 18px -10px rgba(58,11,14,.55);perspective:700px}
+.door{position:absolute;inset:0;border-radius:6px 6px 2px 2px;transform-origin:left center;
+  background:linear-gradient(100deg,var(--red-l) 0%,var(--red) 22%,var(--red) 70%,var(--red-d) 100%);
+  border:3px solid var(--red-d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.vent{position:absolute;left:14%;right:14%;height:17%;border-radius:2px;
+  background:repeating-linear-gradient(180deg,rgba(40,4,7,.55) 0 3px,transparent 3px 8px)}
+.v1{top:7%}.v2{top:73%}
+.plate{position:absolute;left:50%;top:34%;transform:translateX(-50%);min-width:48%;padding:4px 0 3px;border-radius:4px;
+  background:var(--paper);color:var(--red-d);font-family:var(--display);font-weight:800;font-size:clamp(22px,5.2vw,30px);line-height:1;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.handle{position:absolute;right:13%;top:52%;width:9px;height:26px;border-radius:5px;background:linear-gradient(90deg,#2a0407,#5a1015)}
+.lockico{position:absolute;left:50%;top:50%;transform:translateX(-50%);width:26px;height:28px;display:none}
+.base{display:block;height:9px;margin:0 -3px;border-radius:2px;background:linear-gradient(#b9bcc2,#8f939b)}
+.cap{display:block;margin-top:9px;font-size:13px;font-weight:600;color:#7a4a4d}
+
+.locker.locked .door{filter:saturate(.55) brightness(.9)}
+.locker.locked .lockico{display:block}
+.locker.locked .handle{display:none}
+.locker.gone .door{transform:rotateY(-68deg)}
+.locker.gone .body{background:linear-gradient(#120304,#220709)}
+.locker.gone .cap{color:#9a7a7c}
+.locker.today .body{box-shadow:0 0 0 4px var(--butter),0 0 26px 6px rgba(244,224,138,.9)}
+.locker.today .cap{color:var(--red-d);font-weight:800}
+.locker.today .plate{background:var(--butter)}
+.locker.opening .door{transform:rotateY(-104deg)}
+.locker.ready .cap::before{content:"✨ "}
+@media (prefers-reduced-motion:no-preference){
+  .locker.today .body{animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 4px var(--butter),0 0 40px 12px rgba(244,224,138,.55)}}
+  .locker.nudge{animation:nudge .35s}
+  @keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--red-d);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100% - 32px);text-align:center;transition:.25s;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{margin-top:46px;text-align:center;font-size:14px;color:#7a4a4d}
+footer a{color:var(--red-d);font-weight:700}
+
+/* regalo aperto */
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;
+  background:rgba(58,11,14,.72);padding:18px 14px 40px;-webkit-overflow-scrolling:touch}
+.overlay.on{display:flex}
+.card{position:relative;width:100%;max-width:440px;margin:8px 0;border-radius:10px;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 0%,#4a1216 0%,#2a0809 55%,#1f0506 100%);color:var(--paper);
+  border:8px solid var(--red);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:30px 26px 28px}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:14px;height:3px;background:var(--steel);border-radius:2px;opacity:.7}
+.close{all:unset;position:absolute;right:12px;top:22px;width:38px;height:38px;border-radius:50%;background:rgba(250,238,214,.14);
+  color:var(--paper);font-size:22px;line-height:38px;text-align:center;cursor:pointer;z-index:2}
+.close:focus-visible{outline:3px solid var(--butter)}
+.day{font-family:var(--script);font-size:50px;line-height:1;color:var(--butter);margin:22px 0 2px}
+.card h2{font-family:var(--display);font-weight:800;font-size:clamp(38px,11vw,52px);line-height:.96;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.card p{margin:0 0 14px;font-size:18px;line-height:1.4;font-weight:500}
+.card h3{font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--butter);margin:22px 0 8px}
+.card ol,.card ul{margin:0 0 14px;padding-left:22px;font-size:17px;line-height:1.45}
+.card li{margin-bottom:5px}
+.items{list-style:none;padding:0!important;margin:0 0 14px}
+.items li{padding:11px 0;border-top:1px solid rgba(250,238,214,.2);margin:0}
+.items li:last-child{border-bottom:1px solid rgba(250,238,214,.2)}
+.items b{display:block;font-size:18px;color:var(--butter)}
+.items span{font-size:16px;opacity:.9}
+.items li{display:flex;align-items:center;gap:14px}
+.items img{width:84px;height:84px;object-fit:contain;flex:none;border-radius:10px;background:rgba(250,238,214,.94);padding:5px}
+.tiles{display:grid;gap:10px;margin:0 0 14px}
+.tile{background:rgba(250,238,214,.08);border-radius:8px;padding:12px 14px}
+.tile b{display:block;font-family:var(--display);font-size:19px;color:var(--butter);margin-bottom:3px}
+.tile span{font-size:16px;line-height:1.35}
+.paper{background:var(--paper);color:#26345c;border-radius:6px;padding:18px 16px 16px;margin:0 0 14px;background-image:repeating-linear-gradient(180deg,transparent 0 27px,#c9daee 27px 28px)}
+.paper .t{font-family:var(--display);font-weight:800;font-size:22px;color:#c84646;line-height:1.1}
+.paper .s{font-weight:700;font-size:17px;margin-bottom:8px}
+.paper h4{margin:14px 0 4px;font-size:13px;letter-spacing:.1em;color:#c84646}
+.paper ul,.paper ol{font-size:15.5px;line-height:1.75;padding-left:20px;margin:0}
+.paper li{margin:0}
+.macro{display:inline-block;margin-top:8px;border:2.5px solid #c84646;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;background:#fcf8ec}
+.paper small{display:block;margin-top:8px;color:#6e6e82;font-size:13px}
+.kw{margin:6px 0 14px;padding:14px;border-radius:10px;background:rgba(244,224,138,.12);border:1.5px dashed var(--butter)}
+.kw .w{font-family:var(--display);font-weight:800;font-size:34px;color:var(--butter);letter-spacing:.02em;line-height:1}
+.kw p{font-size:16px;margin:6px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-block;padding:14px 22px;border-radius:999px;font-family:var(--display);font-weight:800;font-size:19px;
+  background:var(--butter);color:var(--red-d);text-align:center}
+.btn.ghost{background:transparent;color:var(--butter);border:2px solid var(--butter);padding:12px 20px;font-size:17px}
+.btn:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.save{margin-top:20px;font-weight:700;color:var(--butter);font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="img/logo.png" alt="Morgainz" width="728" height="450">
+    <p class="kicker">calendario dell’avvento</p>
+    <h1>1–24 dicembre</h1>
+    <p class="sub">Ogni giorno un regalo nuovo. Si apre solo l’armadietto di oggi: torna domani per il prossimo.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <ul class="grid" id="grid"></ul>
+
+  <footer>
+    <p>Un regalo al giorno da <a href="https://www.instagram.com/morgana_workout/">@morgana_workout</a></p>
+    <p>Il coaching online riparte a gennaio: <a href="https://morganaworkout.com/candidatura/">entra in lista d'attesa</a> entro il 31 dicembre.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="gTitle" id="card">
+    <button class="close" id="close" aria-label="Chiudi">×</button>
+    <div class="day" id="gDay"></div>
+    <h2 id="gTitle"></h2>
+    <div id="gBody"></div>
+    <div class="save" id="gSave">✨ fai screenshot e salvala</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DM = "https://ig.me/m/morgana_workout";
+  var PLAYLIST = "https://open.spotify.com/playlist/40qEkzPUF85KX6u4kghZZs";
+  var IMG = {"Borraccia termica":"img/borraccia.png","Foam roller e palline":"img/roller.png","Body mist":"img/bodymist.png","Straps di qualità":"img/straps.png","Calze, fasce, asciugamano":"img/calze.png","Scrub e crema corpo":"img/scrub.png","Garze e scaldamuscoli":"img/snocks.png","Candela profumata":"img/candela.png","Maschere e skincare":"img/skincare.png","Ciabatte calde da casa":"img/ciabatte.png"};
+  var GIFT = "https://morganaworkout.com/regala.html";
+  var LISTA = "https://morganaworkout.com/candidatura/";
+  var YEAR = 2026;
+
+  /* ---------- contenuti: un regalo per giorno ---------- */
+  var G = {
+    1:{t:"la playlist per partire",b:[
+      {p:"Dicembre inizia con un po' di musica. Mettila in cuffia e parti con la giusta carica 💪🏻"},
+      {play:true}]},
+    2:{t:"strudel di mele fit",b:[
+      {p:"Una ricetta natalizia leggera, perfetta per la merenda."},
+      {recipe:{tag:"Ricetta natalizia",qty:"4-5 strudel",name:"Strudel di mele fit",
+        ing:["2 mele","2 uova","8-10 fogli di carta di riso","uvetta","cannella in polvere","un goccio d'acqua"],
+        steps:["Mele a cubetti in padella con uvetta, cannella e acqua: 5-7 min.","Passa 2 fogli per strudel nelle uova sbattute.","Farcisci e chiudi a burrito.","Air fryer a 180° per 15 minuti."],
+        mlabel:"OGNI STRUDEL",macro:"~130 kcal · P 4 g · C 26 g · G 1 g"}}]},
+    3:{t:"correggo squat bulgaro e step up",noshot:1,dm:1,b:[
+      {p:"Oggi correggo lo squat bulgaro e lo step up. Mandami in DM il video dell'esercizio e ti invio la correzione personalizzata 🫶🏻"}]},
+    4:{t:"guida alla mobilità",b:[
+      {p:"Muoverti meglio, con meno rigidità, prima e dopo l'allenamento. Scrivi MOBILITÀ in DM e ti mando la guida gratuita."},
+      {kw:"MOBILITÀ",text:"Scrivimi questa parola in DM e ricevi la guida gratuita."}]},
+    5:{t:"idee regalo per una gym girl",b:[
+      {items:[["Borraccia termica","fredda per ore"],["Foam roller e palline","per scaricare"],["Body mist","freschi e profumati"],["Straps di qualità","per tirare di più"],["Calze, fasce, asciugamano","anche elastici per capelli"],["Scrub e crema corpo","per coccolarsi dopo la doccia"],["Garze e scaldamuscoli","caldi prima e dopo"],["Candela profumata","per la sera sul divano"],["Maschere e skincare","un momento solo per te"],["Ciabatte calde da casa","per non sentire freddo"]]}]},
+    6:{t:"greek toast",b:[
+      {p:"Una colazione salata, proteica e velocissima."},
+      {recipe:{tag:"Ricetta natalizia",qty:"1 porzione",name:"Greek toast",
+        ing:["2 fette di pane integrale","1 uovo intero + 1 albume","50 g di tonno al naturale","1 cucchiaio di yogurt greco 0%","cetriolo a cubetti","spezie ed erba cipollina"],
+        steps:["Tosta il pane super crunch.","Mescola uovo, tonno, yogurt e cetriolo a cubetti.","Completa con spezie ed erba cipollina."],
+        mlabel:"INTERA COLAZIONE",macro:"300 kcal · P 30 g"}}]},
+    7:{t:"il sonno è recupero",b:[
+      {p:"Il muscolo si costruisce nel recupero, e il recupero passa soprattutto dal sonno."},
+      {h:"cosa dice la ricerca"},
+      {tiles:[["Poco sonno frena il muscolo","In uno studio su giovani adulti sani, una sola notte senza dormire ha ridotto del 18% la sintesi proteica muscolare del giorno dopo."],["E anche la forza","Più notti di sonno ridotto possono far calare la forza nei movimenti multiarticolari, come squat e stacchi."]]},
+      {h:"abitudini che aiutano"},
+      {ol:["Stessa ora per andare a letto e per svegliarti, anche nel weekend","Schermi spenti 30 minuti prima","Stanza fresca e buia","Luce naturale al mattino, per regolare il ritmo sonno-veglia","Caffeina lontana dalla sera: resta in circolo per ore, la metà anche dopo 5-7 ore"]},
+      {h:"lo sapevi?"},
+      {tiles:[["Due kiwi prima di dormire","In un piccolo studio, adulti con sonno disturbato che mangiavano 2 kiwi circa un'ora prima di andare a letto per 4 settimane si addormentavano più in fretta. Il kiwi è ricco di serotonina, precursore della melatonina. Sono dati su pochi soggetti: non è magia, ma è un'abitudine semplice da provare."]]}]},
+    8:{t:"correggo RDL e hip thrust",noshot:1,dm:1,b:[
+      {p:"Oggi correggo l'RDL, anche nelle sue varianti, e l'hip thrust. Mandami in DM il video dell'esercizio e ti invio la correzione personalizzata 🫶🏻"}]},
+    9:{t:"solo per oggi",b:[
+      {p:"-50% su una lezione singola di Tecnica in presenza a Palestra Bulb. Scrivimi TECNICA in DM per prenotare."},
+      {kw:"TECNICA",text:"Scrivimi questa parola in DM oggi per prenotare."}]},
+    10:{t:"gluteo, non la gamba",b:[
+      {p:"Come sentire il gluteo e non solo la gamba. Scrivi GLUTEO in DM e ti mando il PDF gratuito."},
+      {kw:"GLUTEO",text:"Scrivimi questa parola in DM e ricevi il PDF gratuito."}]},
+    11:{t:"passi e NEAT",b:[
+      {p:"NEAT è tutto il movimento della giornata che non è allenamento: camminare, stare in piedi, fare le scale, le faccende di casa, anche gesticolare."},
+      {h:"perché conta"},
+      {p:"È la parte più variabile del dispendio energetico giornaliero e cambia molto da persona a persona. In dieta tende a calare senza che te ne accorga: ti muovi meno e consumi meno."},
+      {h:"come aumentarlo"},
+      {ol:["Conta i passi per una settimana senza cambiare nulla e calcola la media","Aggiungi 1.000 passi al giorno alla tua media per due settimane, poi ancora 1.000","Cammina 10 minuti dopo i pasti","Scegli le scale e le telefonate camminando","Se lavori seduta, alzati ogni ora"]},
+      {tiles:[["Quanti passi?","Un punto di partenza comune è tra 7.000 e 10.000 al giorno, ma conta partire dalla tua media e crescere piano."],["Allenamento e NEAT","L'allenamento dura un'ora, il NEAT è tutto il resto della giornata: per questo i passi quotidiani possono fare molta differenza."]]}]},
+    12:{t:"guida alla lordosi",b:[
+      {p:"Schiena troppo arcuata o troppo piatta? Scrivi LORDOSI in DM e ti mando la guida gratuita."},
+      {kw:"LORDOSI",text:"Scrivimi questa parola in DM e ricevi la guida gratuita."}]},
+    13:{t:"muffin salati fit",b:[
+      {p:"Un salato proteico da fare in pochi minuti."},
+      {recipe:{tag:"Ricetta natalizia",qty:"Per un muffin",name:"Muffin salati fit",
+        ing:["uovo","yogurt greco 0%","carote grattugiate","prosciutto cotto magro","sale, pepe e aromi","parmigiano (per il top)"],
+        steps:["Uovo e yogurt nello stampino.","Aggiungi il resto e mescola.","Spolverata di parmigiano.","In forno: 180° per 15 minuti."],
+        mlabel:"OGNI MUFFIN",macro:"130 kcal · P 10 g · G 7 g · C 2 g"}}]},
+    14:{t:"correggo la lat machine",noshot:1,dm:1,b:[
+      {p:"Oggi correggo la lat machine. Mandami in DM il video dell'esercizio e ti invio la correzione personalizzata 🫶🏻"}]},
+    15:{t:"come gestiamo i pasti delle feste",b:[
+      {tiles:[["giorni normali","Colazione proteica, pranzo bilanciato, cena normale. Niente di particolare: segui il piano come sempre ✨"],["il giorno prima di una festa grande","Per esempio 23, 24 e 30 dicembre: colazione abbondante e proteica, pranzo leggero senza carboidrati pesanti e uno spuntino proteico prima di uscire. La sera: cenone libero, senza contare nulla 🫶🏻"],["la regola d'oro","Non digiunare prima di un pasto importante. Chi arriva al tavolo con una fame compulsiva mangia il doppio. Chi arriva sazio mangia per piacere."],["il giorno dopo la festa","Per esempio 26 dicembre e 1 gennaio: niente compensazioni e niente digiuni punitivi. Colazione leggera, pranzo e cena normali. Dal giorno successivo si rientra nel piano standard."],["alcol","Se bevi, considera che un calice di vino (circa 150 ml) è intorno alle 120 kcal. Alterna con l'acqua. Non è un dramma: è Natale 🎄"],["stomaco chiuso dopo un pasto abbondante","Se il giorno dopo non hai fame, non sforzarti. Aspetta la fame vera e ricomincia da lì, senza angosciarti."]]}]},
+    16:{t:"riposo o progressi persi?",b:[
+      {p:"Un giorno senza allenamento non è un giorno perso: è parte del percorso. Il muscolo cresce durante il riposo e servono settimane di stop, non giorni, per perdere qualcosa."},
+      {p:"Come capisco in quale caso sono?"},
+      {tiles:[["Stai recuperando bene se","i carichi sono stabili o crescono, dormi bene, hai fame regolare e arrivi all'allenamento con voglia."],["Ti serve più riposo se","i carichi calano per 2 o 3 allenamenti di fila, dormi male, sei stanca o dolorante a lungo e la voglia di allenarti sparisce."],["Stai perdendo progressi se","con riposo e alimentazione in ordine la forza cala per più settimane di fila. Qualche giorno di pausa non basta."]]},
+      {p:"Regola semplice: guarda la tendenza di 2 o 3 settimane, non il singolo giorno."}]},
+    17:{t:"appoggio del piede",b:[
+      {p:"Dove appoggi il piede cambia l'esercizio. Scrivi PIEDE in DM e ti mando il PDF gratuito."},
+      {kw:"PIEDE",text:"Scrivimi questa parola in DM e ricevi il PDF gratuito."}]},
+    18:{t:"macros senza stress",b:[
+      {p:"I macronutrienti sono i tre grandi gruppi di nutrienti che ci danno energia: proteine, carboidrati e grassi. Ecco cosa fa ognuno, in parole semplici."},
+      {tiles:[["proteine · 4 kcal per grammo","Servono a costruire e mantenere il muscolo e danno sazietà. Per chi si allena, un riferimento diffuso è tra 1,4 e 2 grammi per kg di peso al giorno (ISSN). Esempio: a 60 kg sono circa 84-120 g al giorno."],["carboidrati · 4 kcal per grammo","Sono la fonte di energia preferita da cervello e muscoli, e sostengono gli allenamenti. Non sono nemici: contano la quantità e il momento in cui li mangi."],["grassi · 9 kcal per grammo","Servono agli ormoni, alle vitamine e al buon funzionamento del corpo. Hanno più calorie a parità di peso, quindi bastano piccole quantità, ma non vanno eliminati."]]},
+      {h:"quello che conta di più"},
+      {ol:["Le calorie totali decidono se il peso sale, scende o resta stabile.","Le proteine proteggono il muscolo, soprattutto in dieta.","Carboidrati e grassi si distribuiscono in base ai tuoi gusti, all'allenamento e alla sazietà.","La costanza batte la perfezione: un pasto fuori programma non rovina il percorso."]},
+      {h:"come iniziare"},
+      {p:"Prova per una settimana a distribuire le proteine in tutti i pasti, circa 20-40 g ciascuno. Poi guarda come stai e, se vuoi, dai un numero alle altre quantità."},
+      {p:"Le quantità giuste dipendono da peso, obiettivo e allenamento: non esiste una tabella uguale per tutte."}]},
+    19:{t:"bounty fit",b:[
+      {p:"Il dolce al cocco, versione fit."},
+      {recipe:{tag:"Ricetta natalizia",qty:"8 porzioni",name:"Bounty fit",
+        ing:["100 g di cocco rapé","120 g di yogurt greco 0%","50 ml di acqua di cocco","50 g di cioccolato fondente 70%","dolcificante q.b."],
+        steps:["Mescola cocco, yogurt, acqua di cocco e dolcificante.","Forma 8 barrette.","Freezer per 1 ora.","Copri di cioccolato fuso e rimetti in freezer per 15 minuti."],
+        mlabel:"OGNI PORZIONE (1/8)",macro:"131 kcal · P 3 g · C 5 g · G 10,1 g"}}]},
+    20:{t:"correggo lento avanti e alzate laterali",noshot:1,dm:1,b:[
+      {p:"Oggi correggo il lento avanti e le alzate laterali. Mandami in DM il video dell'esercizio e ti invio la correzione personalizzata 🫶🏻"}]},
+    21:{t:"regali dell'ultimo minuto?",b:[
+      {p:"Ecco la mia gift card: allenamenti in presenza e coaching online, da attivare entro 24 mesi."},
+      {gift:1}]},
+    22:{t:"mangia per l'energia",b:[
+      {p:"Quali carboidrati ti sostengono e quali ti fanno calare. Scrivi ENERGIA in DM e ti mando il PDF gratuito."},
+      {tiles:[["carbo raffinati","Pane bianco, dolci, succhi: energia veloce, poi cali. Meglio attorno all'allenamento."],
+              ["carbo integrali","Avena, riso e pane integrali: energia più lenta e costante, più sazietà."],
+              ["carbo più grassi","Insieme rallentano la digestione: l'energia arriva più piano. Esempio: pane e burro di arachidi."],
+              ["proteine e grassi","Non sono energia veloce: servono per sazietà e recupero. Esempio: uova, yogurt greco, frutta secca."]]},
+      {kw:"ENERGIA",text:"Scrivimi questa parola in DM e ricevi il PDF gratuito."}]},
+    23:{t:"manubri o bilanciere",b:[
+      {p:"Quando usare l'uno e quando l'altro. Scrivi ATTREZZI in DM e ti mando il PDF gratuito."},
+      {ol:["Manubri: ogni lato lavora per conto suo","Bilanciere: più carico, più forza","Alterna entrambi nel programma"]},
+      {tiles:[["manubri","Ogni lato lavora per conto suo: aiuta a correggere gli squilibri e dà più libertà alle spalle."],
+              ["bilanciere","Permette carichi più alti e una progressione più semplice: ideale per squat, stacchi e panca."]]},
+      {kw:"ATTREZZI",text:"Scrivimi questa parola in DM e ricevi il PDF gratuito."}]},
+    24:{t:"il regalo più grande",b:[
+      {p:"Buona vigilia! Il mio regalo di Natale: estraggo una vincitrice che avrà 2 mesi di coaching online gratis."},
+      {h:"come partecipare"},
+      {ol:["Seguimi su Instagram (@morgana_workout)","Entra in lista d'attesa","Scrivimi in DM la parola ESTRAZIONE"]},
+      {link:["Entra in lista d'attesa","LISTA"]},
+      {kw:"ESTRAZIONE",text:"Scrivimi questa parola in DM per partecipare."},
+      {p:"L'estrazione è il 31 dicembre. Una sola vincitrice, scelta a caso. Per partecipare serve solo questo, nient'altro."},
+      {p:"Buon Natale da Morgana 🎄"}]}
+  };
+
+  /* ---------- data in Italia, con prova via #prova-N ---------- */
+  function rome(){
+    var parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+    var o={}; parts.forEach(function(p){o[p.type]=parseInt(p.value,10)});
+    return o;
+  }
+  function state(){
+    var m = (location.hash||"").match(/^#prova-(\d+)$/);
+    if(m){ var n=parseInt(m[1],10); if(n>=1&&n<=24) return {mode:"live",day:n,preview:true}; if(n===0) return {mode:"before",left:5,preview:true}; if(n>24) return {mode:"after",preview:true}; }
+    var d = rome();
+    if(d.year<YEAR || (d.year===YEAR && d.month<12)){
+      var start = Date.UTC(YEAR,11,1), now = Date.UTC(d.year,d.month-1,d.day);
+      return {mode:"before",left:Math.max(1,Math.round((start-now)/864e5))};
+    }
+    if(d.year===YEAR && d.month===12 && d.day<=24) return {mode:"live",day:d.day};
+    return {mode:"after"};
+  }
+
+  var grid=document.getElementById("grid"), statusEl=document.getElementById("status");
+  var toast=document.getElementById("toast"), tt;
+  function say(msg){ toast.textContent=msg; toast.classList.add("on"); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove("on")},2600); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}) }
+
+  var LOCK='<svg class="lockico" viewBox="0 0 26 28" aria-hidden="true"><rect x="3" y="12" width="20" height="14" rx="3" fill="#f6ecd8"/><path d="M7 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#f6ecd8" stroke-width="3"/><circle cx="13" cy="19" r="2.2" fill="#6e1117"/></svg>';
+  var seen={}; try{ seen=JSON.parse(localStorage.getItem("mg-aperte")||"{}") }catch(e){}
+
+  function build(){
+    var st=state(); grid.innerHTML="";
+    if(st.mode==="before") statusEl.innerHTML='<p>Si apre il <b>1 dicembre</b> · mancano <b>'+st.left+'</b> '+(st.left===1?"giorno":"giorni")+'</p>';
+    else if(st.mode==="live") statusEl.innerHTML='<p>Oggi si apre la casella <b>'+st.day+'</b></p>';
+    else statusEl.innerHTML='<p>Il calendario è concluso. <b>Buon Natale!</b></p>';
+    for(var i=1;i<=24;i++){
+      var li=document.createElement("li"), b=document.createElement("button");
+      var today = (st.mode==="live" && st.day===i), past = st.mode==="after" || (st.mode==="live" && i<st.day);
+      b.type="button"; b.className="locker "+(today?"today":(past?"gone":"locked"))+(seen[i]&&today?" ready":"");
+      b.setAttribute("data-d",i);
+      b.setAttribute("aria-label", today ? "Apri la casella "+i : "Casella "+i+(past?", già aperta e vuota":", si apre il "+i+" dicembre"));
+      if(!today) b.setAttribute("aria-disabled","true");
+      var cap = today ? "apri oggi" : (past ? "aperta" : i+" dic");
+      b.innerHTML='<span class="body"><span class="door"><span class="vent v1"></span><span class="vent v2"></span><span class="handle"></span><span class="plate">'+i+'</span>'+LOCK+'</span></span><span class="base"></span><span class="cap">'+cap+'</span>';
+      li.appendChild(b); grid.appendChild(li);
+    }
+  }
+
+  /* ---------- regalo ---------- */
+  var overlay=document.getElementById("overlay"), lastFocus=null;
+  function render(g){
+    var h="";
+    g.b.forEach(function(x){
+      if(x.p) h+='<p>'+esc(x.p)+'</p>';
+      if(x.note) h+='<p>'+esc(x.note)+'</p>';
+      if(x.h) h+='<h3>'+esc(x.h)+'</h3>';
+      if(x.ol) h+='<ol>'+x.ol.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ol>';
+      if(x.items) h+='<ul class="items">'+x.items.map(function(i){return '<li>'+(IMG[i[0]]?'<img src="'+IMG[i[0]]+'" alt="" loading="lazy">':'')+'<div><b>'+esc(i[0])+'</b><span>'+esc(i[1])+'</span></div></li>'}).join("")+'</ul>';
+      if(x.tiles) h+='<div class="tiles">'+x.tiles.map(function(i){return '<div class="tile"><b>'+esc(i[0])+'</b><span>'+esc(i[1])+'</span></div>'}).join("")+'</div>';
+      if(x.recipe){ var r=x.recipe;
+        h+='<div class="paper"><div class="t">'+esc(r.tag)+' · '+esc(r.qty)+'</div><div class="s">'+esc(r.name)+'</div><h4>INGREDIENTI</h4><ul>'+r.ing.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ul><h4>PREPARAZIONE</h4><ol>'+r.steps.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ol><h4>'+esc(r.mlabel)+'</h4><div class="macro">'+esc(r.macro)+'</div>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</div>';
+      }
+      if(x.kw) h+='<div class="kw"><div class="w">'+esc(x.kw)+'</div><p>'+esc(x.text)+'</p><div class="btns"><button type="button" class="btn ghost" data-copy="'+esc(x.kw)+'">Copia la parola</button></div></div>';
+      if(x.gift) h+='<div class="btns"><a class="btn" href="'+esc(GIFT)+'">Scopri la gift card</a></div>';
+      if(x.link) h+='<div class="btns"><a class="btn" href="'+esc(LISTA)+'">'+esc(x.link[0])+'</a></div>';
+      if(x.play){
+        if(PLAYLIST) h+='<div class="btns"><a class="btn" href="'+esc(PLAYLIST)+'">Ascolta su Spotify</a></div>';
+        else h+='<p>Cerca <b>WinterGainz 💪🏻🎄</b> su Spotify.</p>';
+      }
+    });
+    if(g.dm || g.b.some(function(x){return x.kw})) h+='<div class="btns"><a class="btn" href="'+DM+'">Scrivimi in DM</a></div>';
+    return h;
+  }
+  function openGift(n){
+    var g=G[n]; if(!g) return;
+    document.getElementById("gSave").style.display=(g.noshot||g.b.some(function(x){return x.kw||x.link||x.gift||x.play}))?"none":"";
+    document.getElementById("gDay").textContent="giorno "+n;
+    document.getElementById("gTitle").textContent=g.t;
+    document.getElementById("gBody").innerHTML=render(g);
+    overlay.classList.add("on"); overlay.setAttribute("aria-hidden","false");
+    overlay.scrollTop=0; document.getElementById("close").focus();
+    seen[n]=1; try{localStorage.setItem("mg-aperte",JSON.stringify(seen))}catch(e){}
+  }
+  function closeGift(){
+    overlay.classList.remove("on"); overlay.setAttribute("aria-hidden","true");
+    var o=grid.querySelector(".opening"); if(o){ o.classList.remove("opening"); o.classList.add("ready"); }
+    if(lastFocus) lastFocus.focus();
+  }
+
+  grid.addEventListener("click",function(e){
+    var b=e.target.closest(".locker"); if(!b) return;
+    var n=parseInt(b.getAttribute("data-d"),10), st=state();
+    if(st.mode==="live" && st.day===n){
+      lastFocus=b;
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      b.classList.add("opening");
+      setTimeout(function(){ openGift(n) }, calm?0:520);
+    } else {
+      b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge");
+      if(st.mode==="before") say("Questa casella si apre il "+n+" dicembre.");
+      else if(st.mode==="after") say("Il calendario è concluso. Buon Natale!");
+      else if(n<st.day) say("Questa casella è già stata aperta: il regalo era visibile solo il "+n+" dicembre.");
+      else say("Questa casella si apre il "+n+" dicembre.");
+    }
+  });
+  document.getElementById("close").addEventListener("click",closeGift);
+  overlay.addEventListener("click",function(e){ if(e.target===overlay) closeGift(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape" && overlay.classList.contains("on")) closeGift(); });
+  document.getElementById("gBody").addEventListener("click",function(e){
+    var c=e.target.closest("[data-copy]"); if(!c) return;
+    var w=c.getAttribute("data-copy");
+    try{ navigator.clipboard.writeText(w).then(function(){say("Parola copiata: "+w)},function(){say("Scrivi la parola "+w+" in DM")}) }catch(err){ say("Scrivi la parola "+w+" in DM") }
+  });
+  window.addEventListener("hashchange",build);
+  build();
+})();
+</script>
+</body>
+</html>
