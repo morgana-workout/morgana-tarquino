@@ -125,10 +125,16 @@ footer a{color:var(--red-d);font-weight:700}
 .btn.ghost{background:transparent;color:var(--butter);border:2px solid var(--butter);padding:12px 20px;font-size:17px}
 .btn:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 .save{margin-top:20px;font-weight:700;color:var(--butter);font-size:16px}
+.back{position:absolute;left:14px;top:14px;z-index:5;display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--red-d);background:var(--paper);border:2px solid var(--red-d);border-radius:999px;padding:8px 14px 8px 10px;font-family:var(--body);font-weight:700;font-size:15px;line-height:1;box-shadow:0 2px 0 rgba(58,11,14,.25)}
+.back svg{width:18px;height:18px;flex:none}
+.back:active{transform:translateY(1px)}
+.wrap{position:relative}
+header{padding-top:66px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="back" href="/" aria-label="Torna alla pagina di Morgana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Indietro</a>
   <header>
     <img class="logo" src="img/logo.png" alt="Morgainz" width="728" height="450">
     <p class="kicker">calendario dell’avvento</p>
