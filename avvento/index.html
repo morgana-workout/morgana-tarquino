@@ -272,12 +272,12 @@ header{padding-top:66px}
       {tiles:[["manubri","Ogni lato lavora per conto suo: aiuta a correggere gli squilibri e dà più libertà alle spalle."],
               ["bilanciere","Permette carichi più alti e una progressione più semplice: ideale per squat, stacchi e panca."]]},
       {kw:"ATTREZZI",text:"Scrivimi questa parola in DM e ricevi il PDF gratuito."}]},
-    24:{t:"il regalo più grande",b:[
-      {p:"Buona vigilia! Il mio regalo di Natale: estraggo una vincitrice che avrà 2 mesi di coaching online gratis."},
+    24:{t:"il regalo più grande",nodm:1,b:[
+      {p:"Buona vigilia! Il mio regalo di Natale: estraggo una vincitrice che avrà 2 mesi di coaching online gratis, senza acquistare nessun pacchetto."},
       {h:"come partecipare"},
-      {ol:["Seguimi su Instagram (@morgana_workout)","Entra in lista d'attesa","Scrivimi in DM la parola ESTRAZIONE"]},
+      {ol:["Seguimi su Instagram (@morgana_workout)","Entra in lista d'attesa","Scrivi la parola ESTRAZIONE nel campo \"Hai un codice?\" dell'ultimo step"]},
       {link:["Entra in lista d'attesa","LISTA"]},
-      {kw:"ESTRAZIONE",text:"Scrivimi questa parola in DM per partecipare."},
+      {kw:"ESTRAZIONE",text:"Scrivi questa parola nel campo \"Hai un codice?\" quando entri in lista d'attesa."},
       {p:"L'estrazione è il 31 dicembre. Una sola vincitrice, scelta a caso. Per partecipare serve solo questo, nient'altro."},
       {p:"Buon Natale da Morgana 🎄"}]}
   };
@@ -348,7 +348,7 @@ header{padding-top:66px}
         else h+='<p>Cerca <b>WinterGainz 💪🏻🎄</b> su Spotify.</p>';
       }
     });
-    if(g.dm || g.b.some(function(x){return x.kw})) h+='<div class="btns"><a class="btn" href="'+DM+'">Scrivimi in DM</a></div>';
+    if(!g.nodm && (g.dm || g.b.some(function(x){return x.kw}))) h+='<div class="btns"><a class="btn" href="'+DM+'">Scrivimi in DM</a></div>';
     return h;
   }
   function openGift(n){
