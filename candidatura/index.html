@@ -128,6 +128,16 @@
     background:var(--slate-deep); color:#fff; border:none; border-radius:8px; padding:15px 24px;
     font-family:'DM Sans', sans-serif; font-size:15.5px; font-weight:700;
   }
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;min-width:0}
+.code-add{background:var(--slate-deep);color:#fff;border:none;border-radius:8px;padding:0 18px;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:700;cursor:pointer}
+.code-list{margin-top:10px}
+.code-title{font-size:12.5px;color:#6b7a99;margin-bottom:6px}
+.code-chip{display:inline-flex;align-items:center;gap:6px;background:#eaf0fb;color:var(--slate-deep);border-radius:999px;padding:6px 8px 6px 14px;margin:0 6px 6px 0;font-weight:700;font-size:14px;letter-spacing:.3px}
+.code-chip button{background:#fff;border:none;border-radius:50%;width:22px;height:22px;line-height:20px;color:#6b7a99;font-size:15px;cursor:pointer;padding:0}
+.success-wa{display:block;margin-top:18px;font-size:14px;line-height:1.5;color:#6b7a99}
+.success-wa a{color:var(--slate-deep);font-weight:700}
+.field-hint{margin:7px 2px 0;font-size:12.5px;line-height:1.4;color:#6b7a99}
 </style>
 </head>
 <body>
@@ -153,6 +163,7 @@
     <p id="successMsg"></p>
     <div class="promo-conf" id="successPromo" style="display:none"><span class="pc-small">✨ Sei in lista d'attesa</span><span class="pc-big">1 MESE GRATIS</span><span class="pc-txt" id="successPromoTxt"></span></div>
     <a href="https://calendly.com/morgana-workout/30min" target="_blank" class="submit-btn">Prenota una chiamata conoscitiva</a>
+    <span class="success-wa" id="successWa"></span>
   </div>
 </div>
 
@@ -277,6 +288,7 @@
       { type: 'text', name: 'cognome', label: 'Cognome', required: true },
       { type: 'email', name: 'email', label: 'Email', required: true },
       { type: 'tel', name: 'telefono', label: 'Telefono (WhatsApp)', required: true },
+      { type: 'codici', name: 'codici', label: 'Hai un codice?', placeholder: 'es. ESTRAZIONE', required: false, hint: "Se hai un'amica già nel coaching, chiedile il suo codice amica per avere uno sconto extra entrambe ✨" },
       { type: 'consent', name: 'consenso', required: true, label: "Acconsento al trattamento dei miei dati personali per essere ricontattata da Morgana." },
     ]},
   ];
@@ -330,12 +342,18 @@
     } else if (f.type === 'consent') {
       const on = answers[f.name] === true;
       inner += '<div class="consent-box"><label class="list-check' + (on ? ' checked' : '') + '"><input type="checkbox" name="' + f.name + '" value="1" ' + (on ? 'checked' : '') + '><span>' + f.label + '</span></label></div>';
+    } else if (f.type === 'codici') {
+      inner += '<label>' + f.label + ' <span class="opt">(facoltativo)</span></label>' +
+        '<div class="code-row"><input type="text" id="codeInput" name="codeInput" autocomplete="off" autocapitalize="characters" placeholder="' + (f.placeholder || '') + '"><button type="button" class="code-add" onclick="addCodice()">Aggiungi</button></div>' +
+        '<div class="code-list" id="codeList"></div>' +
+        (f.hint ? '<div class="field-hint">' + f.hint + '</div>' : '');
     } else if (f.type === 'textarea') {
       inner += (f.label ? '<label>' + f.label + '</label>' : '') + '<textarea' + (f.big ? ' class="grande"' : '') + ' name="' + f.name + '" placeholder="' + (f.placeholder || '') + '">' + (answers[f.name] || '') + '</textarea>';
     } else {
       inner += (f.label ? '<label>' + f.label + (f.required === false ? ' <span class="opt">(facoltativo)</span>' : '') + '</label>' : '') +
         '<input type="' + f.type + '" name="' + f.name + '" placeholder="' + (f.placeholder || '') + '" value="' + (answers[f.name] || '') + '"' +
-        (f.min ? (' min="' + f.min + '"') : '') + (f.max ? (' max="' + f.max + '"') : '') + (f.step ? (' step="' + f.step + '"') : '') + '>';
+        (f.min ? (' min="' + f.min + '"') : '') + (f.max ? (' max="' + f.max + '"') : '') + (f.step ? (' step="' + f.step + '"') : '') + '>' +
+        (f.hint ? '<div class="field-hint">' + f.hint + '</div>' : '');
     }
     return wrapOpen + inner + wrapClose;
   }
@@ -369,6 +387,7 @@
 
     document.getElementById('stepCard').innerHTML = html;
     attachListeners();
+    drawCodici();
   }
 
   function refreshConditionals(){
@@ -380,6 +399,8 @@
   }
 
   function attachListeners(){
+    const ci = document.getElementById('codeInput');
+    if (ci) ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCodice(); } });
     document.querySelectorAll('#stepCard input[type=radio]').forEach((inp) => {
       inp.addEventListener('change', () => { saveCurrentStep(); refreshConditionals(); });
     });
@@ -407,7 +428,9 @@
   function saveCurrentStep(){
     const step = steps[current];
     step.fields.forEach((f) => {
-      if (f.type === 'consent') {
+      if (f.type === 'codici') {
+        commitCodice();
+      } else if (f.type === 'consent') {
         const el = document.querySelector('#stepCard input[name="' + f.name + '"]');
         answers[f.name] = !!(el && el.checked);
       } else if (f.type === 'checkbox' || f.type === 'checklist') {
@@ -479,6 +502,28 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
     return m ? (m[3] + '/' + m[2] + '/' + m[1]) : (iso || '');
   }
+  function codiceInserito(){ return (answers.codici || []).join(', '); }
+  function commitCodice(){
+    const el = document.getElementById('codeInput');
+    if (!el) return false;
+    const v = una(el.value).toUpperCase();
+    if (!v) return false;
+    answers.codici = answers.codici || [];
+    if (!answers.codici.includes(v)) answers.codici.push(v);
+    el.value = '';
+    return true;
+  }
+  function drawCodici(){
+    const box = document.getElementById('codeList');
+    if (!box) return;
+    const list = answers.codici || [];
+    box.innerHTML = list.length
+      ? '<div class="code-title">Codici inseriti</div>' + list.map((c, i) =>
+          '<span class="code-chip">' + c.replace(/[<>&"]/g, '') + '<button type="button" aria-label="Rimuovi ' + c.replace(/[<>&"]/g, '') + '" onclick="removeCodice(' + i + ')">×</button></span>').join('')
+      : '';
+  }
+  function addCodice(){ commitCodice(); drawCodici(); const el = document.getElementById('codeInput'); if (el) el.focus(); }
+  function removeCodice(i){ (answers.codici || []).splice(i, 1); drawCodici(); }
   function una(s){ return String(s || '').replace(/\s*\n+\s*/g, ' ').trim(); }
 
   // Tutte le risposte in un unico testo ordinato, una voce per riga (campo "obiettivo" di lista_attesa).
@@ -505,6 +550,7 @@
     add('Allenamenti a settimana', answers.frequenza);
     add('Come mi ha conosciuta', answers.come_conosciuta);
     add('Note della cliente', answers.note);
+    add('Codice', codiceInserito());
     return righe.join('\n');
   }
 
@@ -517,6 +563,7 @@
     add('Farmaci / allergie / intolleranze', answers.farmaci_allergie);
     add('Seguita da nutrizionista', answers.nutrizionista === 'si' ? 'Sì' : (answers.nutrizionista === 'no' ? 'No' : ''));
     add('Allenamenti a settimana', answers.frequenza);
+    add('Codice', codiceInserito());
     const extra = r.join('\n');
     const n = (answers.note || '').trim();
     if (extra && n) return extra + '\n\nNote della cliente: ' + n;
@@ -544,6 +591,7 @@
         obiettivo: testoRisposte(problematiche),
         consenso: answers.consenso === true,
         promo_mese_gratis: true,
+        codice: codiceInserito() || null,
       };
     } else {
       // Dal 1 gennaio 2027: flusso di candidatura normale
@@ -569,6 +617,7 @@
         focus_crescita: answers.focus_crescita || [],
         come_conosciuta: answers.come_conosciuta || null,
         note: noteCandidatura(),
+        codice: codiceInserito() || null,
       };
     }
 
@@ -603,6 +652,11 @@
         "Ho ricevuto la tua candidatura ✨ La guardo con calma e ti ricontatto a breve per una chiamata conoscitiva e decidere insieme il percorso migliore per te.";
     }
 
+    (function(){
+      const cod = codiceInserito();
+      const txt = "Ciao Morgana! Sono " + (nome || '') + ". Vorrei aggiungere un codice alla mia candidatura" + (cod ? " (finora: " + cod + ")" : "") + " / entrare nella lista estrazione ✨";
+      document.getElementById('successWa').innerHTML = "Hai dimenticato un codice, o vuoi entrare nella lista estrazione? <a target=\"_blank\" href=\"https://wa.me/393278343253?text=" + encodeURIComponent(txt) + "\">Scrivimi su WhatsApp</a> e lo aggiungo io ✨";
+    })();
     document.getElementById('introBlock').style.display = 'none';
     document.getElementById('progressFill').parentElement.style.display = 'none';
     document.getElementById('stepCard').style.display = 'none';
